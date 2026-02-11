@@ -1,0 +1,209 @@
+namespace ConsoleApp1
+{
+    // Mark Cornell R Arriba Jr
+    internal class Program
+    {
+        // ============ BASE CLASS ============
+        class Sport
+        {
+            public string Name { get; set; }
+            public int Players { get; set; }
+            public string Category { get; set; }
+
+            public virtual void DisplayInfo()
+            {
+                Console.WriteLine($"\nSport Name : {Name}");
+                Console.WriteLine($"Players    : {Players}");
+                Console.WriteLine($"Category   : {Category}");
+            }
+        }
+
+        // ============ DERIVED CLASS 1 ============
+        class IndoorSport : Sport
+        {
+            public bool RequiresCourt { get; set; }
+
+            public override void DisplayInfo()
+            {
+                base.DisplayInfo();
+                Console.WriteLine($"Requires Court: {RequiresCourt}");
+            }
+        }
+
+        // ============ DERIVED CLASS 2 ============
+        class OutdoorSport : Sport
+        {
+            public string PlayingSurface { get; set; }
+
+            public override void DisplayInfo()
+            {
+                base.DisplayInfo();
+                Console.WriteLine($"Playing Surface: {PlayingSurface}");
+            }
+        }
+
+        // ============ LINKED LIST HANDLER ============
+        class SportNode
+        {
+            public Sport Data;
+            public SportNode Next;
+            public SportNode(Sport data) { Data = data; Next = null; }
+        }
+
+        class SportLinkedList
+        {
+            private SportNode head;
+
+            public void Insert(Sport newSport)
+            {
+                SportNode newNode = new SportNode(newSport);
+                if (head == null) { head = newNode; }
+                else
+                {
+                    SportNode temp = head;
+                    while (temp.Next != null) { temp = temp.Next; }
+                    temp.Next = newNode;
+                }
+                Console.WriteLine("Sport added successfully!");
+            }
+
+            public void Remove(string name)
+            {
+                if (head == null) { Console.WriteLine("List is empty."); return; }
+
+                if (head.Data.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    head = head.Next;
+                    Console.WriteLine($"{name} removed.");
+                    return;
+                }
+
+                SportNode current = head;
+                while (current.Next != null && !current.Next.Data.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    current = current.Next;
+                }
+
+                if (current.Next != null)
+                {
+                    current.Next = current.Next.Next;
+                    Console.WriteLine($"{name} removed.");
+                }
+                else { Console.WriteLine("Sport not found."); }
+            }
+
+            public void DisplayAll()
+            {
+                if (head == null) { Console.WriteLine("\nNo sports in the list."); return; }
+                SportNode temp = head;
+                while (temp != null)
+                {
+                    temp.Data.DisplayInfo();
+                    temp = temp.Next;
+                }
+            }
+        }
+        // ============ USER INPUT STATIC CLASS ============
+        static class UserInput
+        {
+            public static int GetInt(string message)
+            {
+                int value;
+                Console.Write(message);
+                while (!int.TryParse(Console.ReadLine(), out value))
+                {
+                    Console.Write("Invalid input. Please enter a number: ");
+                }
+                return value;
+            }
+
+            public static string GetString(string message)
+            {
+                Console.Write(message);
+                string input = Console.ReadLine();
+                while (string.IsNullOrWhiteSpace(input))
+                {
+                    Console.Write("Input cannot be empty: ");
+                    input = Console.ReadLine();
+                }
+                return input;
+            }
+
+            public static bool GetBool(string message)
+            {
+                Console.Write(message);
+                string input = Console.ReadLine()?.ToLower();
+                while (input != "true" && input != "false")
+                {
+                    Console.Write("Please enter 'true' or 'false': ");
+                    input = Console.ReadLine()?.ToLower();
+                }
+                return bool.Parse(input);
+            }
+        }
+        static void Main(string[] args)
+        {
+            SportLinkedList list = new SportLinkedList();
+            bool exit = false;
+
+            while (!exit)
+            {
+                Console.WriteLine("\n--- SPORT MANAGEMENT MENU ---");
+                Console.WriteLine("1. Add Sport");
+                Console.WriteLine("2. Remove Sport");
+                Console.WriteLine("3. Display All");
+                Console.WriteLine("4. Exit");
+                int choice = UserInput.GetInt("Select an option: ");
+
+                switch (choice)
+                {
+                    case 1:
+                        AddSportFlow(list);
+                        break;
+                    case 2:
+                        string nameToRemove = UserInput.GetString("Enter sport name to remove: ");
+                        list.Remove(nameToRemove);
+                        break;
+                    case 3:
+                        list.DisplayAll();
+                        break;
+                    case 4:
+                        exit = true;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+            }
+        }
+
+        static void AddSportFlow(SportLinkedList list)
+        {
+            int type = UserInput.GetInt("Type (1 for Indoor, 2 for Outdoor): ");
+            string name = UserInput.GetString("Name: ");
+            int players = UserInput.GetInt("Players: ");
+
+            if (type == 1)
+            {
+                list.Insert(new IndoorSport
+                {
+                    Name = name,
+                    Players = players,
+                    Category = "Indoor",
+                    RequiresCourt = UserInput.GetBool("Requires Court (true/false): ")
+                });
+            }
+            else
+            {
+                list.Insert(new OutdoorSport
+                {
+                    Name = name,
+                    Players = players,
+                    Category = "Outdoor",
+                    PlayingSurface = UserInput.GetString("Playing Surface: ")
+                });
+            }
+        }
+    }
+    
+}
